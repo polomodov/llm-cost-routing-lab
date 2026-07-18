@@ -9,6 +9,15 @@
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Ledger databases (stage 3). uv.lock IS committed - pinned deps are what let
+# this repository still start up in two years.
+*.db
+*.db-wal
+*.db-shm
+.lab-backup/
 
 node_modules/
 dist/

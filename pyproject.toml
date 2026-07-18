@@ -1,0 +1,37 @@
+[project]
+name = "llm-cost-routing-lab"
+version = "0.1.0"
+description = "Executable lab for the LLM cost & routing system design problem"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "pydantic>=2.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.7",
+    "httpx2>=2.7.0",
+]
+
+# The gateway is not distributed as a package. `uv sync` only builds the
+# environment; `src` is put on the path by the Makefile and by pytest.
+# One less build step between `git clone` and the first answer.
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Depends(...) in a parameter default is the FastAPI idiom, not the mutable
+# default argument that B008 is actually about.
+ignore = ["B008"]

@@ -1,0 +1,35 @@
+name: CI
+
+# Five gates, deliberately. Every additional gate is a future flaky red build,
+# and a red build that nobody can fix is how a lab dies: skip the test, then
+# disable the workflow, then stop pushing. See docs/adr/0001-stack.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: No floats in money-handling modules
+        run: uv run python scripts/check_no_float.py
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Demo
+        run: uv run python scripts/demo.py

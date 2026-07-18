@@ -1,36 +1,85 @@
-# Как внести вклад
+# Contributing
 
-Спасибо за интерес к проекту. Это учебная лаборатория: изменения должны не
-только работать, но и объяснять архитектурный выбор, его ограничения и способ
-проверки.
+Thanks for the interest. This is a teaching lab: a change should not only work,
+it should explain the architectural choice, its limits, and how it was checked.
 
-## Перед началом работы
+[docs/specification.md](docs/specification.md) is the source of truth for
+requirements. The repository is English-only: code, identifiers, tests, docs,
+commits and issues.
 
-1. Проверьте существующие issues.
-2. Для нового крупного направления сначала создайте issue с постановкой,
-   границами и ожидаемым результатом.
-3. Не добавляйте production-сложность, пока она не нужна текущей итерации MVP.
+## Before you start
 
-## Pull request
+1. Check the open issues.
+2. For a new direction, open an issue first with the problem, the boundaries and
+   the expected result.
+3. Do not add production complexity before the current stage needs it. The list
+   of things deliberately **not** built — throughput testing, semantic caching,
+   streaming, background queueing, real authentication — is in
+   [README.md](README.md) and is a decision, not an oversight.
 
-- ограничивайте PR одной законченной идеей;
-- добавляйте или обновляйте тесты;
-- описывайте влияние изменения на стоимость, качество и границу безопасности;
-- для изменения маршрута прикладывайте результат на eval-наборе;
-- для изменения критического пути прикладывайте измерения задержки;
-- для нового инфраструктурного решения добавляйте ADR;
-- не публикуйте реальные пользовательские данные, запросы, токены, ключи API и
-  другие секреты.
+## The scope rule
 
-## Локальные провайдеры и секреты
+**A change that contributes to no finding and to no row in
+[docs/traceability.md](docs/traceability.md) is out of scope.**
 
-В тестах и примерах используйте тестовые адаптеры. Реальные интеграции должны
-получать секреты из переменных окружения; `.env` и ключи провайдеров не
-коммитятся. Тестовые данные не должны содержать персональные или внутренние
-данные компаний.
+This is the rule that keeps the project about cost and routing rather than
+drifting into being a general-purpose gateway. It is not about size: a
+ten-line change that closes a traceability row is welcome, a thousand-line
+feature that closes nothing is not.
 
-## Стиль обсуждения
+## Pull requests
 
-Критикуйте решение, а не человека. Объясняйте предположения, приводите
-воспроизводимые примеры и явно отмечайте, где вывод основан на измерении, а где
-— на гипотезе.
+- One finished idea per PR.
+- Add or update tests.
+- Describe the effect on cost, on quality, and on the security boundary.
+
+Depending on what you touch, one concrete artifact is required:
+
+| You change | Attach |
+|---|---|
+| Routing or policy | A table test covering the new combinations, plus the updated traceability row |
+| The budget ledger | A test for the invariant you affect, including the concurrent case |
+| The critical path | The corresponding row in the failure matrix (`docs/failure-matrix.md`, from stage 4) |
+| Money handling | A guarded module entry in `scripts/check_no_float.py` if you added one |
+| Infrastructure or a hard-to-reverse choice | An ADR in `docs/adr/` |
+
+These are deliberately things you can actually produce today. Earlier drafts of
+this file asked for eval-set results and latency measurements for every routing
+change; there is no eval set and load testing is out of scope, so every PR
+violated the rules of the project. Rules nobody can follow are worse than no
+rules.
+
+## Numbers and provenance
+
+Any number describing model quality, price or latency needs a source. From stage
+2 this is enforced by schema: entries in `config/model-cards.yaml` carry a
+`source` and a `tier` of `declared`, `elicited` or `measured`, and the schema
+test fails on an empty source.
+
+Two habits that matter more than the mechanism:
+
+- **State conclusions as thresholds, not as point savings.** "A cascade pays off
+  when verifier precision exceeds X and the price ratio exceeds Y" survives a
+  price change; "a cascade is 40% cheaper" does not.
+- **Never present a declared parameter as a measurement.** The demo prints the
+  distribution of tiers for exactly this reason.
+
+## Local providers and secrets
+
+Use the mock adapters in tests and examples. `make demo`, `make test` and
+`make lab` must run with no API keys, ever — that is what makes the artifact
+runnable by a reader.
+
+Real integrations read secrets from environment variables. `.env` files and
+provider keys are never committed. Test data must contain no personal or
+internal company data.
+
+## Discussion style
+
+Critique the decision, not the person. Explain assumptions, give reproducible
+examples, and mark explicitly where a conclusion rests on a measurement and
+where it rests on a hypothesis.
+
+The same applies to citing other projects: this lab quotes bugs and documented
+limitations in production gateways as evidence that the problem is hard, never
+as a complaint about their engineering.
