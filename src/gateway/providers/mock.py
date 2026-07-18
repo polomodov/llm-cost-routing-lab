@@ -74,10 +74,25 @@ class MockProvider:
     def call(self, *, request_key: str, input_tokens: int) -> ProviderResult:
         """Attempt a generation.
 
-        ``request_key`` is the stable identity of the logical request; the mock
-        derives everything it returns from it, so replays are identical.
+        ``request_key`` is the stable identity of the logical request. The
+        *answer* is derived from it, so the same question always gets the same
+        response and replays are comparable.
+
+        The *usage id* is not: it also includes the attempt number, because each
+        attempt is a separate unit of billable work. A real provider that is
+        called twice does the work twice and bills twice -- it has no idea the
+        two calls were "the same" logical request unless it was given an
+        idempotency key it honours, and this mock deliberately models one that
+        was not.
+
+        This distinction is load-bearing. Reusing one usage id across attempts
+        would collapse the second charge under the ``UNIQUE(provider_usage_id)``
+        constraint arriving in stage 3, and the double-spend scenario this mock
+        exists to demonstrate would silently turn into a demonstration of the
+        ledger protecting us from a charge that was never duplicated.
         """
         self.call_count += 1
+        attempt = self.call_count
 
         if self.mode is MockMode.REJECT_BEFORE_ACCEPT:
             # Confirmed: the request was never accepted, so nothing was spent
@@ -89,7 +104,7 @@ class MockProvider:
 
         digest = _digest(self.name, request_key)
         output_tokens = 64 + int(digest[:4], 16) % 192
-        usage_id = f"{self.name}-usage-{digest[:16]}"
+        usage_id = f"{self.name}-usage-{_digest(self.name, request_key, str(attempt))[:16]}"
 
         if self.mode is MockMode.TIMEOUT:
             # The work happened and will be billed. The caller will never learn

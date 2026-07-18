@@ -73,6 +73,23 @@ def parse_amount(text: str) -> int:
     return int(scaled)
 
 
+def _require_int(value: object, name: str) -> int:
+    """Reject anything that is not a plain ``int``.
+
+    The AST check in ``scripts/check_no_float.py`` guards this module's *source*.
+    It cannot guard its *inputs*: hand a float to an arithmetic helper and the
+    result silently becomes a float, invariant intact on paper and broken in
+    practice. ``bool`` is excluded too -- ``True`` is an ``int`` in Python, and a
+    boolean price is a bug worth shouting about.
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(
+            f"{name} must be an int, got {type(value).__name__} ({value!r}); "
+            "amounts and token counts never travel as floats"
+        )
+    return value
+
+
 def format_amount(microcents: int) -> str:
     """Render microcents as a decimal string of currency units.
 
@@ -80,8 +97,7 @@ def format_amount(microcents: int) -> str:
     zeros are trimmed but at least two decimals are kept, so amounts still read
     like money.
     """
-    if isinstance(microcents, bool) or not isinstance(microcents, int):
-        raise TypeError(f"expected int microcents, got {type(microcents).__name__}")
+    _require_int(microcents, "microcents")
 
     sign = "-" if microcents < 0 else ""
     whole, fraction = divmod(abs(microcents), MICROCENTS_PER_UNIT)
@@ -97,7 +113,15 @@ def token_cost(tokens: int, price_per_million: int) -> int:
     Rounds **up**. Every caller of this function is either estimating a budget
     reservation or settling one, and in both directions the conservative
     rounding is the same: never claim the request was cheaper than it was.
+
+    Both arguments must be plain ints. Passing a float here used to produce a
+    float result -- ``token_cost(1, 0.5)`` returned ``1.0`` -- because ``divmod``
+    happily works in float space. The AST check cannot see that, since the
+    offending value arrives from a caller rather than appearing in this file.
     """
+    _require_int(tokens, "tokens")
+    _require_int(price_per_million, "price_per_million")
+
     if tokens < 0:
         raise MoneyError(f"token count cannot be negative, got {tokens}")
     if price_per_million < 0:

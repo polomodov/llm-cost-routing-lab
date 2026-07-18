@@ -29,8 +29,7 @@ enough to have a domain outcome at all.**
 | Budget window exhausted | `200`, `status=budget_exhausted` |
 | Provider confirmed it did not accept the request | `200`, `status=provider_unavailable` |
 | Provider timed out, outcome unknown | `200`, `status=provider_outcome_unknown` |
-| Malformed body, unknown field, bad enum value | `422` |
-| Missing or malformed `idempotency_key` | `400` |
+| Malformed body: unknown field, bad enum value, missing or empty required field (including `idempotency_key`) | `422` |
 | Known `idempotency_key`, different request hash | `409` |
 | Gateway bug | `500` |
 
@@ -54,7 +53,21 @@ stops the caller from retrying into a double charge.
 
 **The conflict case is genuinely protocol-level.** "You reused a key with a
 different body" is not an outcome of processing the request; it is a refusal to
-process it. `409` is right, and no `status` value is needed.
+process it. `409` is right, and no `status` value is needed. Note that the body
+here is perfectly well-formed — that is exactly what separates this case from
+validation.
+
+**One code for all shape errors, deliberately.** An earlier draft of this ADR
+gave a missing or empty `idempotency_key` its own `400`, separate from the `422`
+used for every other validation failure. That rule was invented rather than
+reasoned: a missing required field *is* a malformed body, and singling out one
+field would mean a hand-written exception handler that changes a number without
+telling the caller anything new. `422` is what Pydantic produces, it carries a
+structured description of what was wrong, and one consistent rule is easier to
+implement against than a table of exceptions.
+
+The distinction that actually matters is not `400` versus `422`. It is
+*protocol error* versus *domain outcome* — and that one is worth the whole ADR.
 
 ## Consequences
 

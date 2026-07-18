@@ -52,3 +52,26 @@ def test_token_cost_rejects_negatives():
         money.token_cost(-1, money.parse_amount("0.15"))
     with pytest.raises(money.MoneyError):
         money.token_cost(1, -1)
+
+
+def test_token_cost_rejects_floats_on_either_argument():
+    # Regression: divmod works happily in float space, so token_cost(1, 0.5)
+    # used to return 1.0 -- a float out of the money module, past an AST check
+    # that can only see this file's own source and not its callers.
+    with pytest.raises(TypeError):
+        money.token_cost(1, 0.5)
+    with pytest.raises(TypeError):
+        money.token_cost(1.0, money.parse_amount("0.15"))
+
+
+def test_token_cost_always_returns_an_int():
+    result = money.token_cost(1_234, money.parse_amount("0.15"))
+    assert type(result) is int
+
+
+def test_bools_are_not_accepted_as_numbers():
+    # True is an int in Python. A boolean price is a bug worth shouting about.
+    with pytest.raises(TypeError):
+        money.token_cost(True, money.parse_amount("0.15"))
+    with pytest.raises(TypeError):
+        money.format_amount(True)

@@ -84,3 +84,14 @@ def test_bad_enum_value_is_a_protocol_error(client, valid_request):
         "/v1/generate", json=dict(valid_request, sensitivity_class="top-secret")
     )
     assert response.status_code == 422
+
+
+def test_missing_idempotency_key_is_422_like_any_other_shape_error(client, valid_request):
+    # ADR 0002: one code for every malformed body. An earlier draft carved out
+    # a 400 for this one field; that rule was invented rather than reasoned and
+    # has been removed. This test is what keeps code and ADR agreeing.
+    missing = {k: v for k, v in valid_request.items() if k != "idempotency_key"}
+    assert client.post("/v1/generate", json=missing).status_code == 422
+
+    empty = dict(valid_request, idempotency_key="")
+    assert client.post("/v1/generate", json=empty).status_code == 422
