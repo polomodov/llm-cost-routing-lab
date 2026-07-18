@@ -5,9 +5,10 @@
 
 ## Context
 
-The specification (`README.ru.md`) promises that the stack will be chosen in the
-first ADR, judged on three things: minimal complexity, reproducible local
-startup, and fitness for implementing an atomic budget ledger.
+The specification ([`docs/specification.md`](../specification.md)) promises that
+the stack will be chosen in the first ADR, judged on three things: minimal
+complexity, reproducible local startup, and fitness for implementing an atomic
+budget ledger.
 
 The ledger is the hard requirement. A reservation must be admitted only if
 `settled + reserved + unknown + estimate <= limit`, evaluated and written in one

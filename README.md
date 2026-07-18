@@ -4,8 +4,9 @@ An executable lab for one system design problem: **routing LLM requests without
 losing money on them.** Companion to the "LLM cost and routing" problem from
 Alexander Polomodov's book on system design interviews.
 
-The original specification is in Russian: [README.ru.md](README.ru.md). It is the
-source of truth for requirements. This file describes what actually runs.
+The full problem statement is in
+[docs/specification.md](docs/specification.md) — the source of truth for
+requirements. This file describes what actually runs.
 
 ## What it demonstrates
 

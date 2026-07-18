@@ -5,7 +5,8 @@
 
 ## Context
 
-The contract in `README.ru.md` defines six domain outcomes in a `status` field:
+The contract in [`docs/specification.md`](../specification.md) defines six domain
+outcomes in a `status` field:
 `completed`, `refused`, `budget_exhausted`, `queued`, `provider_unavailable`,
 `provider_outcome_unknown`.
 

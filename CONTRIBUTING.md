@@ -3,8 +3,9 @@
 Thanks for the interest. This is a teaching lab: a change should not only work,
 it should explain the architectural choice, its limits, and how it was checked.
 
-The Russian specification in [README.ru.md](README.ru.md) is the source of truth
-for requirements. Code, identifiers, tests, commits and issues are in English.
+[docs/specification.md](docs/specification.md) is the source of truth for
+requirements. The repository is English-only: code, identifiers, tests, docs,
+commits and issues.
 
 ## Before you start
 

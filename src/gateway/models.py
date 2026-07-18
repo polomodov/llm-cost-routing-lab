@@ -1,4 +1,4 @@
-"""The `/v1/generate` contract, as specified in README.ru.md.
+"""The `/v1/generate` contract, as specified in docs/specification.md.
 
 Two things here are load-bearing rather than cosmetic:
 
