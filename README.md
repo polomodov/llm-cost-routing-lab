@@ -19,9 +19,19 @@ production:
 2. **A budget reservation has to be atomic,** and the atomicity belongs in a
    database constraint, not in application code.
 3. **A cascade does not save money by itself.** It saves money through a
-   verifier with a specific precision, a specific recall and a cost of its own.
+   verifier with a specific recall, a specific false positive rate and a cost of
+   its own — and only above a price ratio you can compute.
 4. **Cost per solved task is only comparable at equal solve rate.** Otherwise the
    metric is a way of lying to yourself.
+
+Points 3 and 4 are worked out in closed form in
+[docs/cascade-economics.md](docs/cascade-economics.md), with an interactive
+version in [docs/breakeven.html](docs/breakeven.html) — one file, no
+dependencies, opens by double-clicking.
+
+The headline example: a configuration that is **46% cheaper per request** while
+being **1% more expensive per solved task** and solving barely half as many
+tasks. The first number is the one that reaches the slide.
 
 ## Quickstart
 
@@ -84,16 +94,21 @@ phase broke: [docs/findings/why-not-litellm.md](docs/findings/why-not-litellm.md
 
 ## Project status
 
-**Stage 0 of 8. Of the 13 functional requirements in the specification: 1 done,
+**Stage 1 of 8. Of the 13 functional requirements in the specification: 1 done,
 2 partial, 10 not started** — tracked honestly, row by row, in
 [docs/traceability.md](docs/traceability.md), where no row is allowed to sit at
 "partial" without saying what is missing.
 
-Stage 0 is the contract, deterministic identities, integer money and the three
-provider outcomes. There is **no budget ledger yet**, so the largest gap is the
-most important requirement: nothing checks a budget before calling the provider.
-The next stage is the cascade economics that the book chapter is actually about;
-the ledger follows.
+Stage 0 built the contract, deterministic identities, integer money and the three
+provider outcomes. Stage 1 added the cascade economics: a closed-form model, a
+calculator, and the correction that the escalation term takes a false positive
+rate rather than `1 − precision`.
+
+Note that stage 1 moved no requirement forward, and the table says so. It is
+analysis, not implementation — deliberately placed before the ledger so that if
+work stops here the repository still answers the question the book chapter is
+about. There is still **no budget ledger**, which leaves the largest gap exactly
+where it was: nothing checks a budget before calling the provider.
 
 This is a lab, worked on in the open at an unhurried pace. Each stage is merged
 when it is finished, and the README describes what exists rather than what is
