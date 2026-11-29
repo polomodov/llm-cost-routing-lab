@@ -98,7 +98,8 @@ At `θ_c = 0.7`, `θ_s = 0.9` these give **0.90 and 0.667** — assuming indepen
 overstates the value of escalating by about 35%.
 
 There is a sharper tell that independence is wrong: under it, this cascade solves
-**97%** of tasks against the strong model's own 90%. A cascade that outperforms
+more tasks than the strong model's own 90% — **93.6%** with the `r = 0.9`,
+`f = 0.1` verifier above, and **97%** with a perfect one. A cascade that outperforms
 its own strongest component should be read as a broken assumption, not a
 discovery.
 
@@ -256,8 +257,10 @@ reaches it more cheaply — not fixing the strategy and reading off two numbers.
   same aggregate accuracy*, which is close to but not the same as cost per solved
   task, and it does not price the verifier separately.
 - Ong et al. — [RouteLLM](https://arxiv.org/abs/2406.18665). Savings vary sharply
-  by benchmark (roughly 73% on MT Bench, 17–30% on MMLU/GSM8K), which is itself
-  the argument for thresholds over headline percentages.
+  by benchmark: against a random router, the best router needs about 73% fewer
+  GPT-4 calls on MT Bench at 50% PGR (13.4% of calls against 49.0%), but 29% fewer
+  on MMLU and 33% on GSM8K; at 80% PGR it is 60%, 12% and 21% (Tables 1–3, 6).
+  That spread is itself the argument for thresholds over headline percentages.
 - Kim, Garg, Peng, Garg — [Correlated Errors in LLMs](https://arxiv.org/abs/2506.07962).
 - Lu et al. — [The Routing Plateau](https://arxiv.org/pdf/2606.07587).
 - Bouchard — [Is Escalation Worth It?](https://arxiv.org/abs/2605.06350).

@@ -140,10 +140,12 @@ class Gateway:
                 trace_id=trace,
             )
         except ProviderTimeout:
-            # Unknown, not failed. The estimate is reported as still owed,
-            # because the provider may well have done the work and will bill for
-            # it. Stage 3 turns this into a held reservation; stage 0 can only
-            # report it honestly.
+            # Unknown, not failed. The estimate is reported as money that may be
+            # owed, because the provider may well have done the work and will
+            # bill for it. It is an upper bound: it assumes ASSUMED_OUTPUT_TOKENS,
+            # while the provider bills the tokens it actually generated, which can
+            # be fewer. Stage 3 turns this into a held reservation; stage 0 can
+            # only report it honestly.
             return GenerateResponse(
                 status=Status.PROVIDER_OUTCOME_UNKNOWN,
                 selected_model=card.name,
