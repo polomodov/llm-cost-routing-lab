@@ -76,8 +76,8 @@ input.
 
 ## Does the strong model actually rescue the escalated task?
 
-This is the number that decides everything and the one nobody measures. Two
-bounds:
+The key quantity is the strong model’s success rate on tasks the cheap model
+got wrong. The model compares two scenarios:
 
 **Independent failures (`ρ = 0`).** The strong model succeeds at its base rate:
 
@@ -85,25 +85,28 @@ bounds:
 P(strong solves | cheap failed) = θ_s
 ```
 
-This treats escalation as handing the strong model a task drawn at random.
+Independence makes the cheap model’s failure subset no harder for the strong
+model than the full task set. Actual escalations can also include false positives.
 
 **Fully nested (`ρ = 1`).** The strong model solves everything the cheap one
-solves, plus some. Escalation therefore hands it exactly the hardest residue:
+solves, plus some. The cheap model’s failure subset therefore contains only
+the harder tasks:
 
 ```
 P(strong solves | cheap failed) = (θ_s − θ_c) / (1 − θ_c)
 ```
 
-At `θ_c = 0.7`, `θ_s = 0.9` these give **0.90 and 0.667** — assuming independence
-overstates the value of escalating by about 35%.
+At `θ_c = 0.7`, `θ_s = 0.9` these give **0.90 and 0.667**. The independence
+scenario predicts a rescue rate about 35% higher than the nested scenario.
 
-There is a sharper tell that independence is wrong: under it, this cascade solves
-more tasks than the strong model's own 90% — **93.6%** with the `r = 0.9`,
-`f = 0.1` verifier above, and **97%** with a perfect one. A cascade that outperforms
-its own strongest component should be read as a broken assumption, not a
-discovery.
+Under independence the model predicts **93.6%** with the `r = 0.9`, `f = 0.1`
+verifier above, and **97%** with a perfect one. The perfect verifier keeps the
+cheap model’s correct 70% and rescues 90% of the remaining 30%:
+`0.7 + 0.3 × 0.9 = 0.97`. Complementary successes can put the cascade above
+the strong model’s 90%; the gain alone does not disprove independence. These
+are model outputs, not measurements.
 
-Interpolating between the bounds, the conditional for the other branch is
+Interpolating between the two scenarios, the conditional for the other branch is
 *derived* rather than assumed, so the strong model's marginal success rate stays
 what you measured:
 
@@ -113,7 +116,8 @@ what you measured:
 
 ### Where reality sits
 
-Closer to the nested end than intuition suggests, and the evidence is direct:
+Published studies motivate testing for shared failures. They do not estimate
+this pair’s conditional rescue rate:
 
 - [**Correlated Errors in Large Language Models**](https://arxiv.org/abs/2506.07962)
   (ICML 2025, >350 models): models agree in their errors 60% of the time when
@@ -129,8 +133,9 @@ Closer to the nested end than intuition suggests, and the evidence is direct:
 
 Treat `ρ = 1` as the default and justify anything lower with a measurement.
 Stage 7 measures it directly: run both models over one task set, then compare the
-strong model's accuracy *on the subset the cheap model failed* against its
-accuracy on a random subset of the same size.
+strong model's accuracy *on the subset the cheap model failed* with its overall
+accuracy. Also measure verification recall on cheap-model failures and the
+false-positive rate on correct cheap-model answers.
 
 ## Solve rate and cost
 

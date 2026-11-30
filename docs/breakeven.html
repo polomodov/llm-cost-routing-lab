@@ -127,7 +127,7 @@
       <div style="margin-top:1.2rem">
         <button class="preset" data-p="7,9,100,0,8,0,1">Perfect verifier</button>
         <button class="preset" data-p="4,9.5,20,5,2.5,0,1">The trap</button>
-        <button class="preset" data-p="7,9,100,0,8,0,0">Independence illusion</button>
+        <button class="preset" data-p="7,9,100,0,8,0,0">Independent failures</button>
         <button class="preset" data-p="6,9.2,85,8,6,6,1">Strong model as judge</button>
       </div>
     </div>
@@ -311,11 +311,10 @@
     if (p.rho < 0.5) {
       flags.push({
         crit: false,
-        html: "<strong>Optimistic correlation setting.</strong> Near-independent failures assume escalation " +
-          "hands the strong model a random task. Measured evidence runs the other way: models agree in " +
-          "their errors far above chance, and more capable models correlate more, not less. " +
-          (gap > 0.005 ? "Note this setting has the cascade out-scoring its own strongest component by " +
-            (gap * 100).toFixed(1) + " points — a broken assumption, not a discovery." : "")
+        html: "<strong>Optimistic correlation setting.</strong> Near independence assumes a cheap-model failure is nearly as easy for " +
+          "the strong model as a typical task. Measure rescue and verifier error rates on paired results. " +
+          (gap > 0.005 ? "The model predicts a gain of " + (gap * 100).toFixed(1) +
+            " points over the strong model. Complementary successes can produce this gain." : "")
       });
     }
 

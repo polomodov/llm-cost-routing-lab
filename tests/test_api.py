@@ -60,8 +60,8 @@ def test_timeout_reports_unknown_outcome_and_still_owes_money(client_for, valid_
     assert body["status"] == "provider_outcome_unknown"
     assert body["output"] is None
     # The caller got nothing, but money may still be owed: the provider may
-    # have done the work. The estimate is an upper bound on that charge. This is
-    # what makes a timeout different from a refusal.
+    # have done the work. The mock’s billed output fits the estimate. Unlike a
+    # confirmed refusal, a timeout leaves the billing outcome unknown.
     assert Decimal(body["cost_estimate"]["amount"]) > 0
     assert client.gateway.providers["mock-strong-v1"].billable_tokens[0] > 0
 
