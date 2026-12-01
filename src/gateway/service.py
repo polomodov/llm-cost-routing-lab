@@ -140,10 +140,12 @@ class Gateway:
                 trace_id=trace,
             )
         except ProviderTimeout:
-            # Unknown, not failed. The estimate is reported as still owed,
-            # because the provider may well have done the work and will bill for
-            # it. Stage 3 turns this into a held reservation; stage 0 can only
-            # report it honestly.
+            # Unknown, not failed. The estimate is reported as money that may be
+            # owed, because the provider may well have done the work and will
+            # bill for it. ASSUMED_OUTPUT_TOKENS covers the mock’s billed output;
+            # for a real provider it is only an estimate unless the bound on
+            # billed usage is enforced. Stage 3 turns this into a held reservation;
+            # stage 0 can only report it.
             return GenerateResponse(
                 status=Status.PROVIDER_OUTCOME_UNKNOWN,
                 selected_model=card.name,
